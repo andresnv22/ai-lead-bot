@@ -52,3 +52,8 @@ def test_lead_persists(tmp_path):
     assert row["package"] == "Bot Esencial"
     assert row["contact"] == "tester@example.com"
     assert "Bot Esencial" in bot.stats()
+
+
+def test_contact_ignores_sentence_period_and_dates():
+    assert bot.extract_contact("Escríbeme a ana@example.com.") == "ana@example.com"
+    assert bot.extract_contact("Lo necesito el 2026-12-30") == ""

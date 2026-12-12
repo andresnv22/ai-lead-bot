@@ -437,9 +437,9 @@ def history(chat_id: int, limit: int = 8) -> list[tuple[str, str]]:
 def extract_contact(value: str) -> str:
     email = re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", value or "")
     if email:
-        return email.group(0)
+        return email.group(0).rstrip(".")
     phone = re.search(r"(?:\+?\d[\d\s().-]{7,}\d)", value or "")
-    if phone:
+    if phone and not re.fullmatch(r"(?:\d{4}-\d{2}-\d{2}|\d{2}-\d{2}-\d{4})", phone.group(0)):
         return re.sub(r"\s+", " ", phone.group(0)).strip()
     return ""
 
@@ -589,6 +589,8 @@ def tg(method: str, payload: dict | None = None, timeout: int = 65):
 
 
 def split_text(value: str, limit: int = 3800) -> list[str]:
+    if limit <= 0:
+        raise ValueError("limit must be positive")
     value = (value or "").strip()
     if not value:
         return []
